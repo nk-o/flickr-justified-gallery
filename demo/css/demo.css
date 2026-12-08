@@ -59,14 +59,6 @@ a:hover, a:focus {
   max-width: 800px;
   margin: 0 auto;
 }
-.demo-gap-half {
-  display: table;
-  width: 100%;
-}
-.demo-gap-half > div {
-  display: table-cell;
-  width: 50%;
-}
 
 /* Demo Content */
 .demo-content {
@@ -74,14 +66,6 @@ a:hover, a:focus {
   padding: 80px;
 }
 
-
-/* Float */
-.demo-float-left {
-  float: left;
-}
-.demo-float-right {
-  float: right;
-}
 
 /* Mobile */
 @media screen and (max-width: 500px) {
