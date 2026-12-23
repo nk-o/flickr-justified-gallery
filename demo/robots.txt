@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://flickr-justified-gallery.nkdev.info/sitemap.xml
