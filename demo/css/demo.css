@@ -1,6 +1,11 @@
 .fj-gallery {
   padding: 10px;
 }
+/* The script sets the height a frame after the first paint. */
+.fj-gallery:not([style*="height"]) {
+  height: 860px;
+  overflow: hidden;
+}
 
 /* demo styles */
 *, *:after, *:before {

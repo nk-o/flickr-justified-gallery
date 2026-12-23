@@ -4,8 +4,16 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>fjGallery | Flickr's Justified Gallery</title>
-  <meta name="description" content="Flickr's justified images gallery layout">
+  <title>fjGallery: Flickr's Justified Gallery in JavaScript</title>
+  <meta name="description" content="fjGallery lays out images in even rows like Flickr, without cropping them. A small JavaScript library with no dependencies, plus a WordPress plugin.">
+  <link rel="canonical" href="https://flickr-justified-gallery.nkdev.info/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://flickr-justified-gallery.nkdev.info/">
+  <meta property="og:title" content="fjGallery: Flickr's Justified Gallery in JavaScript">
+  <meta property="og:description" content="Lay out images in even rows like Flickr, without cropping them.">
+  <meta property="og:image" content="https://flickr-justified-gallery.nkdev.info/images/preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link href="css/demo.css" rel="stylesheet">
 
   <!-- fjGallery -->
@@ -13,39 +21,40 @@
   <link href="../dist/fjGallery.css" rel="stylesheet">
 </head>
 <body>
+  <main>
   <div class="fj-gallery">
     <div class="fj-gallery-item">
-      <img src="https://source.unsplash.com/MBkQKiH14ng/400x600" alt="" width="400" height="600">
+      <img src="images/lion.webp" alt="Close-up of a lioness" width="400" height="600">
     </div>
     <div class="fj-gallery-item">
-      <img src="https://source.unsplash.com/3amCorLRlPk/800x600" alt="" width="800" height="600">
+      <img src="images/fjord.webp" alt="Blue fjord seen from a cliff" width="800" height="600">
     </div>
     <div class="fj-gallery-item">
-      <img src="https://source.unsplash.com/9Z1KRIfpBTM/800x600" alt="" width="800" height="600">
+      <img src="images/canyon.webp" alt="Red rocks of a canyon at sunset" width="800" height="600">
     </div>
     <div class="fj-gallery-item">
-      <img src="https://source.unsplash.com/R261qkc-nDE/800x600" alt="" width="800" height="600">
+      <img src="images/mountain-road.webp" alt="Road winding through green mountains" width="800" height="600">
     </div>
     <div class="fj-gallery-item">
-      <img src="https://source.unsplash.com/KCQz_b2Hgi8/400x600" alt="" width="400" height="600">
+      <img src="images/yosemite.webp" alt="Forest and river below a granite cliff" width="400" height="600">
     </div>
     <div class="fj-gallery-item">
-      <img src="https://source.unsplash.com/x2Miv4owGEM/800x600" alt="" width="800" height="600">
+      <img src="images/winter-camp.webp" alt="Yellow tent in the snow below mountain peaks" width="800" height="600">
     </div>
     <div class="fj-gallery-item">
-      <img src="https://source.unsplash.com/3pR7d-tIRx8/400x600" alt="" width="400" height="600">
+      <img src="images/hiker.webp" alt="Hiker looking over a misty valley" width="400" height="600">
     </div>
     <div class="fj-gallery-item">
-      <img src="https://source.unsplash.com/QD0IqRI5HxY/800x600" alt="" width="800" height="600">
+      <img src="images/waterfall.webp" alt="Waterfall in a green forest" width="800" height="600">
     </div>
     <div class="fj-gallery-item">
-      <img src="https://source.unsplash.com/049M_crau5k/400x600" alt="" width="400" height="600">
+      <img src="images/workshop.webp" alt="Jacket and framed pictures on a wooden wall" width="400" height="600">
     </div>
     <div class="fj-gallery-item">
-      <img src="https://source.unsplash.com/rXVFCA3fQ4I/800x600" alt="" width="800" height="600">
+      <img src="images/castle.webp" alt="White castle among forested hills" width="800" height="600">
     </div>
     <div class="fj-gallery-item">
-      <img src="https://source.unsplash.com/6NfPkFTHsCA/800x600" alt="" width="800" height="600">
+      <img src="images/jellyfish.webp" alt="Orange jellyfish in blue water" width="800" height="600">
     </div>
   </div>
   <div class="demo-gap demo-content">
@@ -56,17 +65,19 @@
         <a class="github-button" href="https://github.com/nk-o/flickr-justified-gallery/archive/master.zip" data-size="large" aria-label="Download nk-o/flickr-justified-gallery on GitHub">Download</a>
       </div>
 
-      <p>Flickr justified images gallery based on <a href="https://github.com/nk-o/better-justified-layout">https://github.com/nk-o/better-justified-layout</a>.</p>
-      <p>Plugin for <strong>WordPress</strong> - <a href="https://wordpress.org/plugins/visual-portfolio/" target="_blank">https://wordpress.org/plugins/visual-portfolio/</a></p>
+      <p>Flickr justified images gallery based on <a href="https://github.com/nk-o/better-justified-layout">better-justified-layout</a>.</p>
+      <p>Plugin for <strong>WordPress</strong>: <a href="https://wordpress.org/plugins/visual-portfolio/" target="_blank">Visual Portfolio</a></p>
     </div>
   </div>
+
+  </main>
 
   <div class="demo-gap">
     <p>
       fjGallery &copy; 2022 nK
     </p>
     <small>
-      All images taken from <a href="https://unsplash.com/">https://unsplash.com/</a>
+      All images taken from <a href="https://unsplash.com/">Unsplash</a>
     </small>
   </div>
 
