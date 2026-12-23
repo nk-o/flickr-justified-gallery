@@ -6,6 +6,11 @@
   height: 860px;
   overflow: hidden;
 }
+@media (min-width: 900px) and (max-width: 1500px) {
+  .fj-gallery:not([style*="height"]) {
+    height: calc(60vw + 6px);
+  }
+}
 
 /* demo styles */
 *, *:after, *:before {
