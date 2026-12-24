@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "",
+  "ignoreCommand": "git fetch -q --depth=1 https://github.com/nk-o/flickr-justified-gallery ${VERCEL_GIT_PREVIOUS_SHA:-master} && [ $(git rev-parse FETCH_HEAD) != $(git rev-parse HEAD) ] && git diff --quiet FETCH_HEAD HEAD -- demo dist vercel.json || exit 1"
+}
