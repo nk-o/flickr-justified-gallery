@@ -1,61 +1,48 @@
 // get image dimensions
 // thanks https://gist.github.com/dimsemenov/5382856
+
+// One timer checks every image that has no size yet. An image that is not
+// requested, such as a lazy one far down the page, waits here until it loads.
+const pending = new Set();
+let interval;
+
 function getImgDimensions(img, cb) {
-  let interval;
-  let hasSize = false;
-  let addedListeners = false;
-
-  const onHasSize = () => {
-    if (hasSize) {
-      cb(hasSize);
-      return;
+  const stop = () => {
+    pending.delete(checkSize); // eslint-disable-line no-use-before-define
+    if (!pending.size) {
+      clearInterval(interval);
+      interval = undefined;
     }
+    img.removeEventListener('load', checkSize); // eslint-disable-line no-use-before-define
+    img.removeEventListener('error', checkSize); // eslint-disable-line no-use-before-define
+  };
 
+  const checkSize = () => {
     // check for non-zero, non-undefined naturalWidth
     if (!img.naturalWidth) {
       return;
     }
 
-    hasSize = {
+    stop();
+    cb({
       width: img.naturalWidth,
       height: img.naturalHeight,
-    };
-    cb(hasSize);
-
-    clearInterval(interval);
-    if (addedListeners) {
-      // eslint-disable-next-line no-use-before-define
-      removeListeners();
-    }
-  };
-  const onLoaded = () => {
-    onHasSize();
-  };
-  const onError = () => {
-    onHasSize();
-  };
-  const checkSize = () => {
-    if (img.naturalWidth > 0) {
-      onHasSize();
-    }
-  };
-  const addListeners = () => {
-    addedListeners = true;
-    img.addEventListener('load', onLoaded);
-    img.addEventListener('error', onError);
-  };
-  const removeListeners = () => {
-    addedListeners = false;
-    img.removeEventListener('load', onLoaded);
-    img.removeEventListener('error', onError);
+    });
   };
 
-  checkSize();
-
-  if (!hasSize) {
-    addListeners();
-    interval = setInterval(checkSize, 100);
+  if (img.naturalWidth) {
+    checkSize();
+    return stop;
   }
+
+  pending.add(checkSize);
+  if (!interval) {
+    interval = setInterval(() => pending.forEach((check) => check()), 100);
+  }
+  img.addEventListener('load', checkSize);
+  img.addEventListener('error', checkSize);
+
+  return stop;
 }
 
 export default getImgDimensions;

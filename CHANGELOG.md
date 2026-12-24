@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.2] - Dec 24, 2026
+
+- improved speed: with `calculateItemsHeight` the browser lays out the page a few times per relayout instead of once for every item
+- improved speed: one timer watches all images that have no size yet, instead of a timer for each, and `destroy` stops it
+- fixed an error that stopped the layout when `calculateItemsHeight` is on, images have no `width` and `height` attributes, and some of them are still loading
+- fixed `transitionend` listeners piling up on the items with every relayout
+
 ## [2.3.1] - Nov 26, 2026
 
 - added TypeScript declarations for the gallery, its options, and its instance methods

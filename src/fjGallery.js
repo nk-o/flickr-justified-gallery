@@ -67,6 +67,7 @@ class FJGallery {
     // debounce for resize
     self.resize = debounce(self.options.resizeDebounce, self.resize);
     self.justify = rafSchd(self.justify.bind(self));
+    self.onTransitionEnd = self.onTransitionEnd.bind(self);
 
     self.init();
   }
@@ -88,30 +89,20 @@ class FJGallery {
   applyTransition($item, properties) {
     const self = this;
 
-    // Remove previous event listener
-    self.onTransitionEnd($item)();
-
-    // Add transitions
     self.css($item, {
       'transition-property': properties.join(', '),
       'transition-duration': self.options.transitionDuration,
     });
 
-    // Add event listener
-    $item.addEventListener('transitionend', self.onTransitionEnd($item, properties), false);
+    $item.addEventListener('transitionend', self.onTransitionEnd);
   }
 
-  onTransitionEnd($item) {
-    const self = this;
-
-    return () => {
-      self.css($item, {
-        'transition-property': '',
-        'transition-duration': '',
-      });
-
-      $item.removeEventListener('transitionend', self.onTransitionEnd($item));
-    };
+  onTransitionEnd({ currentTarget }) {
+    this.css(currentTarget, {
+      'transition-property': '',
+      'transition-duration': '',
+    });
+    currentTarget.removeEventListener('transitionend', this.onTransitionEnd);
   }
 
   getView() {
@@ -291,7 +282,7 @@ class FJGallery {
             height: parseFloat($image.getAttribute('height')) || false,
             loadSizes() {
               const itemData = this;
-              getImgDimensions($image, (dimensions) => {
+              itemData.stopLoadSizes = getImgDimensions($image, (dimensions) => {
                 if (itemData.width !== dimensions.width || itemData.height !== dimensions.height) {
                   itemData.width = dimensions.width;
                   itemData.height = dimensions.height;
@@ -404,21 +395,27 @@ class FJGallery {
       });
     }
 
-    let i = 0;
-    let additionalTopOffset = 0;
-    const rowsMaxHeight = {};
+    const place = ($item, box, offset = 0) => {
+      self.css($item, {
+        transform: `translateX(${box.left}px) translateY(${box.top + offset}px) translateZ(0)`,
+      });
+    };
+    const visible = [];
+    const newlyVisible = [];
 
-    // Set image sizes.
-    self.images.forEach((data, imgI) => {
-      if (justifiedData.boxes[i] && data.width && data.height) {
-        // calculate additional offset based on actual items height.
-        if (
-          self.options.calculateItemsHeight &&
-          typeof rowsMaxHeight[justifiedData.boxes[i].row] === 'undefined' &&
-          Object.keys(rowsMaxHeight).length
-        ) {
-          additionalTopOffset +=
-            rowsMaxHeight[Object.keys(rowsMaxHeight).pop()] - justifiedData.boxes[imgI - 1].height;
+    self.images.forEach((data) => {
+      const box = justifiedData.boxes[visible.length];
+
+      if (box && data.width && data.height) {
+        // An item that was not placed yet can have a transform in CSS, such as
+        // a scale, which would change its height below. The first item is
+        // already at its final place here.
+        const isPlaced = visible.length && data.$item.style.transform;
+
+        visible.push(data);
+
+        if (data.$item.style.display === 'none') {
+          newlyVisible.push(data);
         }
 
         if (self.options.transitionDuration && self.justifyCount > 1) {
@@ -428,31 +425,57 @@ class FJGallery {
         self.css(data.$item, {
           display: '',
           position: 'absolute',
-          transform: `translateX(${justifiedData.boxes[i].left}px) translateY(${
-            justifiedData.boxes[i].top + additionalTopOffset
-          }px) translateZ(0)`,
-          width: `${justifiedData.boxes[i].width}px`,
+          width: `${box.width}px`,
         });
 
-        // calculate actual items height.
-        if (self.options.calculateItemsHeight) {
-          const rect = data.$item.getBoundingClientRect();
-
-          if (
-            typeof rowsMaxHeight[justifiedData.boxes[i].row] === 'undefined' ||
-            rowsMaxHeight[justifiedData.boxes[i].row] < rect.height
-          ) {
-            rowsMaxHeight[justifiedData.boxes[i].row] = rect.height;
-          }
+        if (!self.options.calculateItemsHeight || !isPlaced) {
+          place(data.$item, box);
         }
-
-        i += 1;
       } else {
         self.css(data.$item, {
           display: 'none',
         });
       }
     });
+
+    // calculate actual items height, for all items at once: a read after each
+    // write would make the browser lay out the page for every item.
+    const rowsMaxHeight = {};
+
+    if (self.options.calculateItemsHeight) {
+      visible.forEach((data, i) => {
+        const { row } = justifiedData.boxes[i];
+        const { height } = data.$item.getBoundingClientRect();
+
+        if (typeof rowsMaxHeight[row] === 'undefined' || rowsMaxHeight[row] < height) {
+          rowsMaxHeight[row] = height;
+        }
+      });
+
+      // The read rendered these items at another place, so they would slide
+      // from there. Items that come back from `display: none` do not animate.
+      if (newlyVisible.length) {
+        newlyVisible.forEach(({ $item }) => self.css($item, { display: 'none' }));
+        self.getWidth();
+        newlyVisible.forEach(({ $item }) => self.css($item, { display: '' }));
+      }
+    }
+
+    let additionalTopOffset = 0;
+
+    if (self.options.calculateItemsHeight) {
+      visible.forEach((data, i) => {
+        const box = justifiedData.boxes[i];
+        const prevBox = justifiedData.boxes[i - 1];
+
+        // calculate additional offset based on actual items height.
+        if (prevBox && prevBox.row !== box.row) {
+          additionalTopOffset += rowsMaxHeight[prevBox.row] - prevBox.height;
+        }
+
+        place(data.$item, box, additionalTopOffset);
+      });
+    }
 
     // increase additional offset based on the latest row items height.
     if (self.options.calculateItemsHeight && Object.keys(rowsMaxHeight).length) {
@@ -505,7 +528,10 @@ class FJGallery {
       height: '',
       transition: '',
     });
+    self.$container.removeEventListener('transitionend', self.onTransitionEnd);
     self.images.forEach((data) => {
+      data.stopLoadSizes();
+      data.$item.removeEventListener('transitionend', self.onTransitionEnd);
       self.css(data.$item, {
         position: '',
         transform: '',
